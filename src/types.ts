@@ -1,7 +1,8 @@
 export type WizardStep = 'welcome' | 'brightness' | 'color' | 'polarization' | 'results'
 
 export interface CalibrationData {
-  brightnessCompensation: number
+  /** -100 (dimmer) to +100 (brighter), 0 = reference white */
+  brightnessAdjustment: number
   matchedR: number
   matchedG: number
   matchedB: number

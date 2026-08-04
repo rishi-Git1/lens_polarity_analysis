@@ -11,7 +11,7 @@ import { ResultsStep } from './components/steps/ResultsStep'
 const STEPS: WizardStep[] = ['welcome', 'brightness', 'color', 'polarization', 'results']
 
 const INITIAL_DATA: CalibrationData = {
-  brightnessCompensation: 0,
+  brightnessAdjustment: 0,
   matchedR: 255,
   matchedG: 255,
   matchedB: 255,
@@ -57,8 +57,8 @@ export default function App() {
       {step === 'welcome' && <WelcomeStep onStart={goNext} />}
       {step === 'brightness' && (
         <BrightnessStep
-          compensation={data.brightnessCompensation}
-          onChange={(v) => updateData({ brightnessCompensation: v })}
+          adjustment={data.brightnessAdjustment}
+          onChange={(v) => updateData({ brightnessAdjustment: v })}
           onNext={goNext}
           onBack={goBack}
         />

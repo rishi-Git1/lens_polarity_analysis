@@ -1,27 +1,53 @@
+import type { CSSProperties } from 'react'
+
 interface BrightnessStepProps {
-  compensation: number
+  adjustment: number
   onChange: (value: number) => void
   onNext: () => void
   onBack: () => void
 }
 
-function estimateVLTPreview(compensation: number): number {
-  const normalized = compensation / 100
-  return Math.round(Math.max(3, Math.min(100, 100 * Math.pow(1 - normalized, 1.4))))
+function estimateVLTPreview(adjustment: number): number {
+  if (adjustment <= 0) {
+    return Math.round(Math.max(43, Math.min(100, 100 + adjustment * 0.3)))
+  }
+  const normalized = adjustment / 100
+  return Math.round(Math.max(3, Math.min(100, 100 * Math.pow(1 - normalized, 1.3))))
 }
 
-export function BrightnessStep({ compensation, onChange, onNext, onBack }: BrightnessStepProps) {
-  const screenBrightness = 100 - compensation * 0.85
-  const vltPreview = estimateVLTPreview(compensation)
+function getScreenStyle(adjustment: number): CSSProperties {
+  if (adjustment > 0) {
+    return {
+      backgroundColor: 'rgb(255, 255, 255)',
+      filter: `brightness(${1 + adjustment / 50})`,
+    }
+  }
+  const level = 100 + adjustment
+  const v = Math.round(Math.max(0, level) * 2.55)
+  return {
+    backgroundColor: `rgb(${v}, ${v}, ${v})`,
+    filter: 'none',
+  }
+}
+
+function getLabelTextClass(adjustment: number): string {
+  if (adjustment > 20) return 'text-slate-700'
+  if (adjustment > -40) return 'text-slate-600'
+  return 'text-slate-400'
+}
+
+export function BrightnessStep({ adjustment, onChange, onNext, onBack }: BrightnessStepProps) {
+  const vltPreview = estimateVLTPreview(adjustment)
+  const screenStyle = getScreenStyle(adjustment)
 
   return (
     <div className="flex flex-1 flex-col">
       <div
-        className="relative flex-1 transition-colors duration-150"
-        style={{ backgroundColor: `rgb(${Math.round(screenBrightness * 2.55)}, ${Math.round(screenBrightness * 2.55)}, ${Math.round(screenBrightness * 2.55)})` }}
+        className="relative flex-1 transition-all duration-150"
+        style={screenStyle}
       >
         <div className="absolute inset-0 flex items-center justify-center">
-          <p className={`text-center text-sm font-medium px-6 ${screenBrightness > 50 ? 'text-slate-600' : 'text-slate-400'}`}>
+          <p className={`text-center text-sm font-medium px-6 ${getLabelTextClass(adjustment)}`}>
             Look at this white field through your sunglasses
           </p>
         </div>
@@ -34,25 +60,26 @@ export function BrightnessStep({ compensation, onChange, onNext, onBack }: Brigh
             <span className="text-sm font-mono text-amber-400">~{vltPreview}% VLT</span>
           </div>
           <p className="text-sm text-slate-400">
-            Adjust until the screen looks comfortably neutral through your lenses.
+            Start at the center (reference white). Slide brighter if lenses look too dark, or dimmer if too bright.
           </p>
         </div>
 
         <div>
           <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-500">
-            Lens Darkness Compensation
+            Brightness Match
           </label>
           <input
             type="range"
-            min={0}
+            min={-100}
             max={100}
-            value={compensation}
+            value={adjustment}
             onChange={(e) => onChange(Number(e.target.value))}
             className="w-full"
           />
           <div className="mt-1 flex justify-between text-xs text-slate-600">
-            <span>Clear lenses</span>
-            <span>Very dark</span>
+            <span>Dimmer</span>
+            <span className="text-slate-500">Reference white</span>
+            <span>Brighter</span>
           </div>
         </div>
 

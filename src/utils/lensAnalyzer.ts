@@ -2,9 +2,13 @@ import type { CalibrationData, LensProfile } from '../types'
 
 const REFERENCE_WHITE = { r: 255, g: 255, b: 255 }
 
-function estimateVLT(brightnessCompensation: number): number {
-  const normalized = brightnessCompensation / 100
-  const vlt = 100 * Math.pow(1 - normalized, 1.4)
+function estimateVLT(brightnessAdjustment: number): number {
+  if (brightnessAdjustment <= 0) {
+    // Dimming the screen suggests lighter lenses or comfortable at reference white
+    return Math.round(Math.max(43, Math.min(100, 100 + brightnessAdjustment * 0.3)))
+  }
+  const normalized = brightnessAdjustment / 100
+  const vlt = 100 * Math.pow(1 - normalized, 1.3)
   return Math.round(Math.max(3, Math.min(100, vlt)))
 }
 
@@ -174,7 +178,7 @@ function getRecommendations(
 }
 
 export function analyzeLens(data: CalibrationData): LensProfile {
-  const vltPercent = estimateVLT(data.brightnessCompensation)
+  const vltPercent = estimateVLT(data.brightnessAdjustment)
   const { category: isoCategory, label: categoryLabel } = getIsoCategory(vltPercent)
   const tint = classifyTint(data.matchedR, data.matchedG, data.matchedB)
 
